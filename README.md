@@ -6,7 +6,7 @@
 
 *Évite aux joueurs en 1.21.2 et 1.21.3 d'être expulsés pour « Invalid move player packet received » sur un serveur 26.x.*
 
-<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale">
+<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale%20%C2%B7%20Lobby%20%C2%B7%20Login-3aa655?style=for-the-badge" alt="SkyHand Opale · Lobby · Login">
 
 </div>
 
@@ -14,7 +14,7 @@
 
 ## Présentation
 
-Depuis la 26.x, le serveur expulse un joueur dont le jeu envoie deux positions entre deux fins de tick
+Un serveur 26.x expulse un joueur dont le jeu envoie deux positions entre deux fins de tick
 (`multiplayer.disconnect.invalid_player_movement`), et n'écrit rien dans la console, contrairement à un vrai mouvement
 invalide (`Disconnected on move player packet. Invalid data: ...`).
 
@@ -28,7 +28,13 @@ celles-ci.
 - La position qui répond à une téléportation n'est pas comptée : ViaBackwards la transforme en acceptation de téléportation pour la 26.3.
 - Les autres versions ne passent pas par le correctif, et un vrai mouvement invalide (NaN) est toujours expulsé.
 
-Utilisé sur : **Opale**, **lobby**, **login**.
+Utilisé sur : **Opale · Lobby · Login**.
+
+## Dépendances
+
+- Obligatoires : `ViaVersion`, `ViaBackwards`
+
+Via ne permet pas de retirer un traitement de paquet : un déchargement à chaud laisse les traitements en place mais inactifs.
 
 ## Commandes
 
@@ -47,16 +53,13 @@ Utilisé sur : **Opale**, **lobby**, **login**.
 
 ## Configuration
 
-Cliquez sur un fichier pour l'ouvrir :
+Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'ouvrir :
 
 <pre>
 plugins/SHViaTickFix/
 ├── <a href="src/main/resources/config.yml">config.yml</a>
 └── <a href="src/main/resources/messages.yml">messages.yml</a>
 </pre>
-
-Dépend de **ViaVersion** et **ViaBackwards**. Via ne permet pas de retirer un traitement de paquet : un déchargement à
-chaud laisse les traitements en place mais inactifs.
 
 ## Compilation
 
