@@ -7,7 +7,6 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -18,16 +17,22 @@ public final class SHViaTickFix extends JavaPlugin {
 
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
 
-    private YamlConfiguration messages;
+    private volatile YamlConfiguration messages;
     private TickEndHook hook;
     private volatile boolean fixEnabled;
     private volatile boolean logFixes;
 
     @Override
     public void onEnable() {
-        saveDefaultConfig();
+        YamlConfiguration config;
+        try {
+            config = FichierConfig.charger(this, "config.yml");
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().warning("config.yml is unreadable, using the built-in settings: " + firstLine(e));
+            config = jarFile("config.yml");
+        }
         loadMessages();
-        applyConfig();
+        applyConfig(config);
 
         try {
             TickEndHook created = new TickEndHook(this);
@@ -74,64 +79,56 @@ public final class SHViaTickFix extends JavaPlugin {
             send(sender, message("no-permission"));
             return;
         }
-        File configFile = new File(getDataFolder(), "config.yml");
+        YamlConfiguration newConfig;
         try {
-            new YamlConfiguration().load(configFile);
+            newConfig = FichierConfig.charger(this, "config.yml");
         } catch (IOException | InvalidConfigurationException e) {
-            send(sender, message("reload-failed").replace("%file%", configFile.getName()).replace("%error%", firstLine(e)));
+            send(sender, message("reload-failed").replace("%file%", "config.yml").replace("%error%", firstLine(e)));
             return;
         }
         YamlConfiguration newMessages;
         try {
-            newMessages = readMessages();
+            newMessages = FichierConfig.charger(this, "messages.yml");
         } catch (IOException | InvalidConfigurationException e) {
             send(sender, message("reload-failed").replace("%file%", "messages.yml").replace("%error%", firstLine(e)));
             return;
         }
-        reloadConfig();
         messages = newMessages;
-        applyConfig();
+        applyConfig(newConfig);
         send(sender, message("reloaded"));
     }
 
-    private void applyConfig() {
-        fixEnabled = getConfig().getBoolean("enabled", true);
-        logFixes = getConfig().getBoolean("log", true);
+    private void applyConfig(YamlConfiguration config) {
+        fixEnabled = config.getBoolean("enabled");
+        logFixes = config.getBoolean("log");
     }
 
+    // New options of the jar are added to the server's files; the jar's text stays the fallback
     private void loadMessages() {
-        File file = new File(getDataFolder(), "messages.yml");
-        if (!file.exists()) {
-            saveResource("messages.yml", false);
-        }
         try {
-            messages = readMessages();
+            messages = FichierConfig.charger(this, "messages.yml");
         } catch (IOException | InvalidConfigurationException e) {
             getLogger().warning("messages.yml is unreadable, using the built-in texts: " + firstLine(e));
-            messages = defaultMessages();
+            messages = jarFile("messages.yml");
         }
     }
 
-    private YamlConfiguration defaultMessages() {
-        try (InputStream in = getResource("messages.yml")) {
+    private YamlConfiguration jarFile(String name) {
+        try (InputStream in = getResource(name)) {
             if (in != null) {
                 return YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
             }
         } catch (IOException e) {
-            getLogger().warning("Could not read the default messages.yml: " + e.getMessage());
+            getLogger().warning("Could not read the default " + name + ": " + e.getMessage());
         }
         return new YamlConfiguration();
     }
 
-    // Keys added in a later version fall back to the jar's text until they are copied into the file
-    private YamlConfiguration readMessages() throws IOException, InvalidConfigurationException {
-        YamlConfiguration yaml = new YamlConfiguration();
-        yaml.load(new File(getDataFolder(), "messages.yml"));
-        yaml.setDefaults(defaultMessages());
-        return yaml;
-    }
-
     private static String firstLine(Exception e) {
+        // The YAML error without the file name FichierConfig puts before it: %file% already gives it
+        if (e.getCause() instanceof InvalidConfigurationException cause) {
+            e = cause;
+        }
         String text = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
         int end = text.indexOf('\n');
         return (end < 0 ? text : text.substring(0, end)).trim();

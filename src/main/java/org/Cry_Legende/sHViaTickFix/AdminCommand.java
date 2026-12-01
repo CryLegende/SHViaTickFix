@@ -51,13 +51,13 @@ final class AdminCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
         }
-        plugin.send(sender, plugin.message("usage-admin").replace("%subs%", String.join("&7|&e", allowed)));
+        plugin.send(sender, plugin.message("usage-admin").replace("%subs%", String.join(plugin.message("usage-separator"), allowed)));
         return true;
     }
 
     private void status(CommandSender sender) {
         TickEndHook hook = plugin.hook();
-        if (hook == null) {
+        if (hook == null || !hook.working()) {
             plugin.send(sender, plugin.message("not-installed"));
             return;
         }

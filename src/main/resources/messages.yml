@@ -1,6 +1,8 @@
 no-permission: "&7&l« &c&lSH &8&l» &7Tu n'as pas la &cpermission&7."
 # %subs% : les sous-commandes de /shviatickfix que l'expéditeur peut utiliser
 usage-admin: "&7&l« &e&lSH &8&l» &7Utilisation : &e/shviatickfix &7<&e%subs%&7>."
+# Placé entre deux sous-commandes dans %subs%
+usage-separator: "&7|&e"
 # %state% : state-on ou state-off, %count% : fins de tick ajoutées depuis le démarrage, %connections% : connexions concernées
 status: "&7&l« &e&lSH &8&l» &7Correctif &e%state%&7 : &e%count% &7fin(s) de tick ajoutée(s) pour &e%connections% &7connexion(s) depuis le démarrage."
 state-on: "actif"
